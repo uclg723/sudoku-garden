@@ -57,7 +57,13 @@ function SudokuBoardImpl({
       role="grid"
       aria-label="Sudoku board"
     >
-      <div className="grid h-full w-full grid-cols-9 grid-rows-9">
+      <div
+        className="grid h-full w-full"
+        style={{
+          gridTemplateColumns: "repeat(9, minmax(0, 1fr))",
+          gridTemplateRows: "repeat(9, minmax(0, 1fr))",
+        }}
+      >
         {Array.from({ length: 81 }, (_, i) => {
           const r = rowIndexOf(i);
           const c = colIndexOf(i);
@@ -66,7 +72,7 @@ function SudokuBoardImpl({
           return (
             <div
               key={i}
-              className="relative"
+              className="relative h-full w-full"
               style={{
                 // Thick borders on box boundaries.
                 borderTop: r % 3 === 0 ? "2px solid hsl(var(--box-line))" : undefined,

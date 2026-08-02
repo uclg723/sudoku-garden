@@ -15,9 +15,11 @@
  *
  * Every generated puzzle is verified to have exactly one solution.
  */
-import { countSolutions } from "./solver";
+import { countSolutions, hasUniqueSolution, solve } from "./solver";
+import { isValidPuzzle } from "./validator";
 import type { Board, Difficulty } from "./types";
 import { Random } from "./random";
+import { getSamplePuzzle } from "./samples";
 
 const N = 81;
 const UNIT = 9;
@@ -122,7 +124,36 @@ export function generatePuzzle(difficulty: Difficulty, rng: Random): {
     }
   }
 
+  // Final validation: confirm the generated puzzle is valid, has a unique
+  // solution, and that solution matches what we computed. If anything fails,
+  // fall back to a pre-verified sample puzzle so the game is always playable.
+  if (!isValidPuzzle(puzzle) || !hasUniqueSolution(puzzle)) {
+    return getSamplePuzzleSafe(difficulty);
+  }
+  const verifySol = solve(puzzle);
+  if (!verifySol || !verifySol.every((v, j) => v === solution[j])) {
+    return getSamplePuzzleSafe(difficulty);
+  }
+
   return { puzzle, solution };
+}
+
+/** Fallback: return a verified sample puzzle, or a trivially valid one. */
+function getSamplePuzzleSafe(difficulty: Difficulty): {
+  puzzle: Board;
+  solution: Board;
+} {
+  const sample = getSamplePuzzle(difficulty);
+  if (sample) {
+    return { puzzle: sample.puzzle.slice(), solution: sample.solution.slice() };
+  }
+  // Ultimate fallback: return the first sample regardless of difficulty.
+  const anySample = getSamplePuzzle("easy");
+  if (anySample) {
+    return { puzzle: anySample.puzzle.slice(), solution: anySample.solution.slice() };
+  }
+  // This should never happen, but throw clearly if it does.
+  throw new Error("No valid puzzles available");
 }
 
 /** Difficulty keys in display order. */

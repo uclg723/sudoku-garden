@@ -47,7 +47,7 @@ function SudokuCellImpl({
       type="button"
       onClick={() => onSelect(index)}
       className={cn(
-        "no-select relative flex items-center justify-center",
+        "no-select relative flex h-full w-full items-center justify-center",
         "bg-board transition-colors duration-100",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         given && "bg-given-cell",

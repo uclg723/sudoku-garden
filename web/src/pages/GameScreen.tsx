@@ -88,22 +88,20 @@ export function GameScreen() {
   // Pause on tab hide, resume on visible (only when not already paused by user).
   const userPausedRef = useRef(false);
   useEffect(() => {
-    const onHide = () => {
-      if (game.active && !game.completed && !userPausedRef.current) {
-        game.pause();
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (game.active && !game.completed && !userPausedRef.current) {
+          game.pause();
+        }
+      } else {
+        if (game.active && !game.completed && !userPausedRef.current && game.paused) {
+          game.resume();
+        }
       }
     };
-    const onShow = () => {
-      if (game.active && !game.completed && !userPausedRef.current && game.paused) {
-        game.resume();
-      }
-    };
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) onHide();
-      else onShow();
-    });
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
-      // Listener cleanup is handled by the browser in this simple form.
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [game]);
 
