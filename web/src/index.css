@@ -1,0 +1,194 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Sudoku Garden design system.
+ * Theme tokens are injected at runtime by the SettingsProvider via inline
+ * styles on the root element (see lib/theme.ts). These CSS rules read those
+ * tokens so Tailwind utilities like bg-background / text-foreground work,
+ * and we also expose board-specific tokens as raw CSS variables.
+ */
+
+@layer base {
+  :root {
+    /* Sensible defaults (overridden at runtime by the active theme). */
+    --background: 40 30% 97%;
+    --foreground: 150 10% 18%;
+    --card: 0 0% 100%;
+    --card-foreground: 150 10% 18%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 150 10% 18%;
+    --primary: 150 22% 38%;
+    --primary-foreground: 40 30% 98%;
+    --secondary: 40 24% 92%;
+    --secondary-foreground: 150 10% 22%;
+    --muted: 40 20% 93%;
+    --muted-foreground: 150 8% 42%;
+    --accent: 150 25% 90%;
+    --accent-foreground: 150 22% 26%;
+    --destructive: 0 65% 52%;
+    --destructive-foreground: 40 30% 98%;
+    --border: 40 18% 86%;
+    --input: 40 18% 86%;
+    --ring: 150 22% 38%;
+    --radius: 0.75rem;
+
+    --given: 150 14% 20%;
+    --given-bg: 40 26% 95%;
+    --entered: 150 40% 30%;
+    --entered-bg: 0 0% 100%;
+    --selected: 150 30% 82%;
+    --peer: 150 22% 90%;
+    --match: 150 28% 78%;
+    --conflict: 0 70% 45%;
+    --conflict-bg: 0 70% 92%;
+    --note-text: 150 8% 45%;
+    --box-line: 150 12% 55%;
+    --thin-line: 40 18% 88%;
+    --board-bg: 0 0% 100%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+      "Helvetica Neue", "PingFang TC", "PingFang SC", "Hiragino Sans",
+      "Noto Sans CJK TC", "Noto Sans CJK SC", "Noto Sans JP", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* Support user font scaling. */
+    font-size: clamp(15px, 2.6vw, 17px);
+  }
+  /* Disable text selection on tappable game controls for a native feel. */
+  .no-select {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Custom utilities for the board. */
+@layer utilities {
+  .bg-board {
+    background-color: hsl(var(--board-bg));
+  }
+  .bg-given-cell {
+    background-color: hsl(var(--given-bg));
+  }
+  .bg-entered-cell {
+    background-color: hsl(var(--entered-bg));
+  }
+  .bg-peer {
+    background-color: hsl(var(--peer));
+  }
+  .bg-match {
+    background-color: hsl(var(--match));
+  }
+  .bg-selected {
+    background-color: hsl(var(--selected));
+  }
+  .bg-conflict {
+    background-color: hsl(var(--conflict-bg));
+  }
+  .text-given {
+    color: hsl(var(--given));
+  }
+  .text-entered {
+    color: hsl(var(--entered));
+  }
+  .text-conflict {
+    color: hsl(var(--conflict));
+  }
+  .text-note {
+    color: hsl(var(--note-text));
+  }
+  .border-box {
+    border-color: hsl(var(--box-line));
+  }
+  .border-cell {
+    border-color: hsl(var(--thin-line));
+  }
+  .ring-primary-soft {
+    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.35);
+  }
+  /* Gentle entrance animations. */
+  @keyframes sg-pop {
+    0% {
+      transform: scale(0.85);
+      opacity: 0.4;
+    }
+    60% {
+      transform: scale(1.06);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes sg-fade-up {
+    0% {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes sg-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-3px);
+    }
+    75% {
+      transform: translateX(3px);
+    }
+  }
+  @keyframes sg-celebrate {
+    0% {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.04);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  .animate-pop {
+    animation: sg-pop 0.18s ease-out;
+  }
+  .animate-fade-up {
+    animation: sg-fade-up 0.32s ease-out both;
+  }
+  .animate-shake {
+    animation: sg-shake 0.22s ease-in-out;
+  }
+  .animate-celebrate {
+    animation: sg-celebrate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  /* Respect reduced motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-pop,
+    .animate-fade-up,
+    .animate-shake,
+    .animate-celebrate {
+      animation: none;
+    }
+  }
+}

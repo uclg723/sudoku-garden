@@ -1,0 +1,10 @@
+{
+  "apps": [
+    {
+      "name": "Sudoku Garden",
+      "path": "web",
+      "framework": "web"
+    }
+  ],
+  "$schema": "https://rork.com/schema/rork.json"
+}
