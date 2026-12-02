@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "multiplayer",
+  "main": "index.ts",
+  "compatibility_date": "2026-04-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      { "name": "MATCHMAKER", "class_name": "Matchmaker" },
+      { "name": "ROOM", "class_name": "BattleRoom" },
+      { "name": "LEADERBOARD", "class_name": "Leaderboard" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Matchmaker", "BattleRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["Leaderboard"] }
+  ]
+}
