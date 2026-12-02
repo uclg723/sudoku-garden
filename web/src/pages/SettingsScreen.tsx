@@ -2,7 +2,7 @@
  * SettingsScreen — theme, language, sound, haptics, timer, mistake limit,
  * highlight matches, and tutorial replay.
  */
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { Check, Globe, Palette, Volume2 } from "lucide-react";
 
 import { ActionButton } from "@/components/ActionButton";
@@ -32,7 +32,7 @@ export function SettingsScreen() {
       <div className="mx-auto w-full max-w-md flex-1 animate-fade-up">
         <button
           type="button"
-          onClick={() => navigate("/")}
+          onClick={() => navigate({ to: "/" })}
           className="no-select mb-4 text-sm text-muted-foreground hover:text-foreground"
         >
           ← {t("backHome")}
@@ -133,7 +133,7 @@ export function SettingsScreen() {
           <ActionButton
             variant="secondary"
             fullWidth
-            onClick={() => navigate("/tutorial")}
+            onClick={() => navigate({ to: "/tutorial" })}
           >
             {t("tutorialTitle")}
           </ActionButton>

@@ -63,11 +63,24 @@ export function averageMs(s: Stats, d: Difficulty): number | null {
   return Math.round(ds.totalCompleteMs / ds.completeCountForAvg);
 }
 
-/** Format ms as M:SS. */
+/** Reasonable upper bound for a single game: 24 hours. */
+export const MAX_ELAPSED_MS = 24 * 60 * 60 * 1000;
+
+/** Clamp elapsed time to a sane range so corrupted storage can't explode the UI. */
+export function sanitizeElapsedMs(ms: number): number {
+  if (!Number.isFinite(ms) || ms < 0) return 0;
+  return Math.min(ms, MAX_ELAPSED_MS);
+}
+
+/** Format ms as M:SS or H:MM:SS. */
 export function formatTime(ms: number): string {
-  const totalSec = Math.floor(ms / 1000);
-  const m = Math.floor(totalSec / 60);
+  const totalSec = Math.floor(sanitizeElapsedMs(ms) / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;
+  if (h > 0) {
+    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 

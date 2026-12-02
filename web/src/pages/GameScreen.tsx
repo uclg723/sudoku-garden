@@ -10,7 +10,7 @@
  * confirm dialog. Pauses on blur (mobile backgrounding) and resumes on focus.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 
 import { GameHud } from "@/components/game/GameHud";
@@ -39,7 +39,9 @@ type GameState = NewGameState | ContinueState | DailyState | null;
 export function GameScreen() {
   const navigate = useNavigate();
   const location = useLocation();
-  const state = location.state as GameState;
+  // Router history state always exists; it carries a start action only when
+  // the player came from the menu or difficulty screen.
+  const state = (location.state.action ? location.state : null) as GameState;
 
   const {
     settings,
@@ -57,7 +59,7 @@ export function GameScreen() {
   useEffect(() => {
     unlock();
     if (!state) {
-      navigate("/", { replace: true });
+      navigate({ to: "/", replace: true });
       return;
     }
     if (state.action === "continue") {
@@ -66,7 +68,7 @@ export function GameScreen() {
         game.restore(snap);
         feedback("start");
       } else {
-        navigate("/", { replace: true });
+        navigate({ to: "/", replace: true });
         return;
       }
     } else if (state.action === "daily") {
@@ -116,7 +118,8 @@ export function GameScreen() {
       const finalDaily = game.isDaily;
       // Small delay for the celebrate animation to register.
       const id = window.setTimeout(() => {
-        navigate("/complete", {
+        navigate({
+          to: "/complete",
           state: {
             elapsedMs: finalMs,
             mistakes: finalMistakes,
@@ -170,16 +173,43 @@ export function GameScreen() {
 
   const handleErase = () => {
     feedback("erase");
-    game.erase();
+    if (game.notesMode) {
+      // In notes mode, only clear the cell's notes — stay in notes mode.
+      game.eraseNotes();
+    } else {
+      game.erase();
+    }
   };
 
   const handleHint = () => {
     const ok = game.hint();
-    if (ok) feedback("hint");
+    if (ok) {
+      feedback("hint");
+      if (game.notesMode) game.setNotesMode(false);
+    }
   };
 
-  const handleUndo = () => game.undo();
-  const handleRedo = () => game.redo();
+  const handleUndo = () => {
+    if (game.notesMode) game.setNotesMode(false);
+    game.undo();
+  };
+  const handleRedo = () => {
+    if (game.notesMode) game.setNotesMode(false);
+    game.redo();
+  };
+
+  // Click on any blank area → deselect & exit notes mode.
+  // Interactive content stops propagation so only blank-area clicks bubble up.
+  const handleBackdropClick = () => {
+    if (game.paused || game.completed) return;
+    if (game.notesMode) game.setNotesMode(false);
+    if (game.selected != null) game.setSelected(null);
+  };
+
+  // Stop clicks on interactive content from reaching the backdrop handler.
+  const stopClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
 
   const handlePauseToggle = () => {
     if (game.paused) {
@@ -221,23 +251,31 @@ export function GameScreen() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col px-3 py-3 sm:px-5 sm:py-5">
-      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-3">
-        <GameHud
-          elapsedMs={game.elapsedMs}
-          mistakes={game.mistakes}
-          maxMistakes={effectiveMaxMistakes}
-          hintsUsed={game.hintsUsed}
-          paused={game.paused}
-          completed={game.completed}
-          showTimer={settings.timer}
-          difficultyLabel={diffLabel}
-          onPause={handlePauseToggle}
-          onResume={handlePauseToggle}
-          onRestart={handleRestartRequest}
-        />
+    <div
+      className="flex min-h-dvh flex-col px-3 py-3 sm:px-5 sm:py-5"
+      onClick={handleBackdropClick}
+    >
+      <div
+        className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-3"
+        onClick={handleBackdropClick}
+      >
+        <div onClick={stopClick}>
+          <GameHud
+            elapsedMs={game.elapsedMs}
+            mistakes={game.mistakes}
+            maxMistakes={effectiveMaxMistakes}
+            hintsUsed={game.hintsUsed}
+            paused={game.paused}
+            completed={game.completed}
+            showTimer={settings.timer}
+            difficultyLabel={diffLabel}
+            onPause={handlePauseToggle}
+            onResume={handlePauseToggle}
+            onRestart={handleRestartRequest}
+          />
+        </div>
 
-        <div className="relative flex-1">
+        <div className="relative flex-1" onClick={stopClick}>
           <SudokuBoard
             puzzle={game.puzzle}
             entries={game.entries}
@@ -273,7 +311,7 @@ export function GameScreen() {
                 <ActionButton variant="primary" fullWidth onClick={handleRestartConfirm}>
                   {t("restart")}
                 </ActionButton>
-                <ActionButton variant="ghost" fullWidth onClick={() => navigate("/")}>
+                <ActionButton variant="ghost" fullWidth onClick={() => navigate({ to: "/" })}>
                   {t("backHome")}
                 </ActionButton>
               </div>
@@ -281,29 +319,33 @@ export function GameScreen() {
           )}
         </div>
 
-        <Toolbar
-          notesMode={game.notesMode}
-          canUndo={game.canUndo()}
-          canRedo={game.canRedo()}
-          disabled={boardDisabled}
-          onToggleNotes={() => game.setNotesMode(!game.notesMode)}
-          onErase={handleErase}
-          onUndo={handleUndo}
-          onRedo={handleRedo}
-          onHint={handleHint}
-        />
+        <div onClick={stopClick}>
+          <Toolbar
+            notesMode={game.notesMode}
+            canUndo={game.canUndo()}
+            canRedo={game.canRedo()}
+            disabled={boardDisabled}
+            onToggleNotes={() => game.setNotesMode(!game.notesMode)}
+            onErase={handleErase}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            onHint={handleHint}
+          />
+        </div>
 
-        <NumberPad
-          entries={game.entries}
-          puzzle={game.puzzle}
-          disabled={boardDisabled}
-          onDigit={handleDigit}
-        />
+        <div onClick={stopClick}>
+          <NumberPad
+            entries={game.entries}
+            puzzle={game.puzzle}
+            disabled={boardDisabled}
+            onDigit={handleDigit}
+          />
+        </div>
 
-        <div className="flex justify-center pt-1">
+        <div className="flex justify-center pt-1" onClick={stopClick}>
           <button
             type="button"
-            onClick={() => navigate("/")}
+            onClick={() => navigate({ to: "/" })}
             className="no-select text-xs text-muted-foreground hover:text-foreground"
           >
             ← {t("backHome")}

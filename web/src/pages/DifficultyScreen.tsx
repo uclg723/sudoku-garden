@@ -3,7 +3,7 @@
  * then start a new game.
  */
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { Check, Flower2 } from "lucide-react";
 
 import { ActionButton } from "@/components/ActionButton";
@@ -47,7 +47,8 @@ export function DifficultyScreen() {
   const [practice, setPractice] = useState(false);
 
   const start = () => {
-    navigate("/game", {
+    navigate({
+      to: "/game",
       state: { action: "new", difficulty: selected, practice },
     });
   };
@@ -57,7 +58,7 @@ export function DifficultyScreen() {
       <div className="mx-auto w-full max-w-md flex-1 animate-fade-up">
         <button
           type="button"
-          onClick={() => navigate("/")}
+          onClick={() => navigate({ to: "/" })}
           className="no-select mb-4 text-sm text-muted-foreground hover:text-foreground"
         >
           ← {t("backHome")}

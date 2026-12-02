@@ -2,7 +2,7 @@
  * 404 fallback styled for Sudoku Garden.
  */
 import { useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "@tanstack/react-router";
 
 import { useSettings } from "@/hooks/useSettings";
 import { ActionButton } from "@/components/ActionButton";
@@ -22,7 +22,7 @@ const NotFound = () => {
       <h1 className="mt-4 text-3xl font-bold text-foreground">404</h1>
       <p className="mt-2 text-sm text-muted-foreground">{t("appName")}</p>
       <div className="mt-6">
-        <ActionButton variant="primary" onClick={() => navigate("/")}>
+        <ActionButton variant="primary" onClick={() => navigate({ to: "/" })}>
           {t("backHome")}
         </ActionButton>
       </div>

@@ -48,6 +48,8 @@ export type StringKey =
   | "dailyDoneToday"
   | "completedTitle"
   | "completedSubtitle"
+  | "celebrateFast"
+  | "celebrateBloom"
   | "youWin"
   | "playAgain"
   | "backHome"
@@ -95,7 +97,56 @@ export type StringKey =
   | "noHintsLeft"
   | "loading"
   | "selectCellHint"
-  | "fixedHint";
+  | "fixedHint"
+  | "battleTitle"
+  | "battleTagline"
+  | "modeRace"
+  | "modeRaceDesc"
+  | "modeGarden"
+  | "modeGardenDesc"
+  | "nicknameLabel"
+  | "nicknamePlaceholder"
+  | "createRoom"
+  | "joinRoom"
+  | "roomCodePlaceholder"
+  | "quickMatch"
+  | "quickWaiting"
+  | "inQueueCount"
+  | "fatalNoPlayers"
+  | "playersInRoom"
+  | "waitingHost"
+  | "startBattle"
+  | "leaveRoom"
+  | "shareCodeHint"
+  | "draftTitle"
+  | "draftYourTurn"
+  | "draftWaiting"
+  | "draftAutoNote"
+  | "myDigits"
+  | "cellsLeft"
+  | "liveRank"
+  | "unfinished"
+  | "hintsLeft"
+  | "resultsTitle"
+  | "gameOver"
+  | "winnerFinished"
+  | "winnerMostCells"
+  | "oppDigitsNote"
+  | "dnf"
+  | "lbTitle"
+  | "lbSubtitle"
+  | "lbEmpty"
+  | "lbPts"
+  | "lbYou"
+  | "lbScoreNote"
+  | "fatalRoomFull"
+  | "fatalMatchStarted"
+  | "fatalNotFound"
+  | "fatalLost"
+  | "reconnecting"
+  | "confirmLeave"
+  | "confirmLeaveDesc"
+  | "stay";
 
 type Strings = Record<StringKey, string>;
 
@@ -129,6 +180,8 @@ const en: Strings = {
   dailyDoneToday: "Completed today",
   completedTitle: "Puzzle Complete!",
   completedSubtitle: "Nicely done.",
+  celebrateFast: "Under 5 minutes — lightning fast!",
+  celebrateBloom: "Patience made the garden bloom.",
   youWin: "You solved it",
   playAgain: "Play Again",
   backHome: "Back to Home",
@@ -177,6 +230,55 @@ const en: Strings = {
   loading: "Preparing puzzle…",
   selectCellHint: "Select a cell to begin",
   fixedHint: "Fixed",
+  battleTitle: "Multiplayer",
+  battleTagline: "2–4 player online battles",
+  modeRace: "Race",
+  modeRaceDesc: "Share one board — claim cells before your rivals do",
+  modeGarden: "Garden Split",
+  modeGardenDesc: "One shared board — each player fills their own digits",
+  nicknameLabel: "Nickname",
+  nicknamePlaceholder: "Pick a nickname",
+  createRoom: "Create room",
+  joinRoom: "Join",
+  roomCodePlaceholder: "Room code",
+  quickMatch: "Quick match",
+  quickWaiting: "Looking for players…",
+  inQueueCount: "in queue",
+  fatalNoPlayers: "No one else is queued right now — try again soon, or create a room for friends",
+  playersInRoom: "Players",
+  waitingHost: "Waiting for the host to start…",
+  startBattle: "Start battle",
+  leaveRoom: "Leave room",
+  shareCodeHint: "Share this code with friends",
+  draftTitle: "Pick your digits",
+  draftYourTurn: "Your pick!",
+  draftWaiting: "Waiting for the other players…",
+  draftAutoNote: "Picks itself after the countdown",
+  myDigits: "My digits",
+  cellsLeft: "left",
+  liveRank: "Live standings",
+  unfinished: "Unfinished",
+  hintsLeft: "Hints",
+  resultsTitle: "Results",
+  gameOver: "Game Over",
+  winnerFinished: "{name} finished first",
+  winnerMostCells: "{name} claimed the most cells",
+  oppDigitsNote: "Digits in a rival's colour show where they are",
+  dnf: "DNF",
+  lbTitle: "Weekly leaderboard",
+  lbSubtitle: "Best score this week — lower is better",
+  lbEmpty: "Nobody is on the board yet this week. Be the first!",
+  lbPts: "pts",
+  lbYou: "You",
+  lbScoreNote: "Score = finish time + 30s per hint, × difficulty",
+  fatalRoomFull: "That room is full",
+  fatalMatchStarted: "The battle already started — you can't join mid-game",
+  fatalNotFound: "Room not found — check the code",
+  fatalLost: "Connection lost",
+  reconnecting: "Reconnecting…",
+  confirmLeave: "Leave the battle?",
+  confirmLeaveDesc: "Leaving counts as unfinished (DNF)",
+  stay: "Keep playing",
 };
 
 const zhTW: Strings = {
@@ -209,6 +311,8 @@ const zhTW: Strings = {
   dailyDoneToday: "今日已完成",
   completedTitle: "完成！",
   completedSubtitle: "漂亮！",
+  celebrateFast: "5 分鐘內完成，快如閃電！",
+  celebrateBloom: "耐心讓花園開滿了花。",
   youWin: "你解開了",
   playAgain: "再玩一局",
   backHome: "返回首頁",
@@ -257,6 +361,55 @@ const zhTW: Strings = {
   loading: "準備棋盤中…",
   selectCellHint: "點選格子開始",
   fixedHint: "固定",
+  battleTitle: "多人對戰",
+  battleTagline: "2–4 人網上對戰",
+  modeRace: "競速對戰",
+  modeRaceDesc: "共用一個盤搶填，搶得最多格贏",
+  modeGarden: "花園分區",
+  modeGardenDesc: "共用一個盤，各自填自己嘅數字",
+  nicknameLabel: "暱稱",
+  nicknamePlaceholder: "輸入你嘅暱稱",
+  createRoom: "開房",
+  joinRoom: "加入",
+  roomCodePlaceholder: "房間碼",
+  quickMatch: "隨機配對",
+  quickWaiting: "搵緊對手…",
+  inQueueCount: "人排緊隊",
+  fatalNoPlayers: "而家冇人排隊，遲啲再試，或者開房約朋友",
+  playersInRoom: "玩家",
+  waitingHost: "等房主開始…",
+  startBattle: "開始對戰",
+  leaveRoom: "離開房間",
+  shareCodeHint: "分享呢個房間碼俾朋友",
+  draftTitle: "揀數字",
+  draftYourTurn: "到你揀！",
+  draftWaiting: "等緊其他人揀…",
+  draftAutoNote: "倒數完會自動隨機揀",
+  myDigits: "我嘅數字",
+  cellsLeft: "剩",
+  liveRank: "即時排名",
+  unfinished: "未完成",
+  hintsLeft: "提示",
+  resultsTitle: "對戰結果",
+  gameOver: "遊戲結束",
+  winnerFinished: "{name} 搶先完成咗",
+  winnerMostCells: "{name} 搶得最多格",
+  oppDigitsNote: "對手顏色嘅數字係佢哋已經填嘅格",
+  dnf: "未完成",
+  lbTitle: "每週排行榜",
+  lbSubtitle: "本週最佳成績，分數愈低愈勁",
+  lbEmpty: "今個星期仲未有人上榜，做第一個！",
+  lbPts: "分",
+  lbYou: "你",
+  lbScoreNote: "分數 = 完成時間 + 每個提示 30 秒，再乘難度",
+  fatalRoomFull: "個房已經滿咗",
+  fatalMatchStarted: "對戰已經開始，唔可以中途加入",
+  fatalNotFound: "揾唔到呢個房間碼",
+  fatalLost: "連線中斷咗",
+  reconnecting: "重新連線中…",
+  confirmLeave: "離開對戰？",
+  confirmLeaveDesc: "離開咗就當未完成（DNF）",
+  stay: "繼續玩",
 };
 
 const zhCN: Strings = {
@@ -289,6 +442,8 @@ const zhCN: Strings = {
   dailyDoneToday: "今日已完成",
   completedTitle: "完成！",
   completedSubtitle: "漂亮！",
+  celebrateFast: "5 分钟内完成，快如闪电！",
+  celebrateBloom: "耐心让花园开满了花。",
   youWin: "你解开了",
   playAgain: "再来一局",
   backHome: "返回首页",
@@ -337,6 +492,55 @@ const zhCN: Strings = {
   loading: "准备棋盘中…",
   selectCellHint: "点选格子开始",
   fixedHint: "固定",
+  battleTitle: "多人对战",
+  battleTagline: "2–4 人在线对战",
+  modeRace: "竞速对战",
+  modeRaceDesc: "共用一个盘抢填，抢得最多格赢",
+  modeGarden: "花园分区",
+  modeGardenDesc: "共用一个盘，各自填自己的数字",
+  nicknameLabel: "昵称",
+  nicknamePlaceholder: "输入你的昵称",
+  createRoom: "开房",
+  joinRoom: "加入",
+  roomCodePlaceholder: "房间码",
+  quickMatch: "随机配对",
+  quickWaiting: "找对手中…",
+  inQueueCount: "人排队中",
+  fatalNoPlayers: "现在没人排队，晚点再试，或者开房约朋友",
+  playersInRoom: "玩家",
+  waitingHost: "等房主开始…",
+  startBattle: "开始对战",
+  leaveRoom: "离开房间",
+  shareCodeHint: "分享这个房间码给朋友",
+  draftTitle: "选数字",
+  draftYourTurn: "到你选！",
+  draftWaiting: "等其他人选…",
+  draftAutoNote: "倒數完会自动随机选",
+  myDigits: "我的数字",
+  cellsLeft: "剩",
+  liveRank: "即时排名",
+  unfinished: "未完成",
+  hintsLeft: "提示",
+  resultsTitle: "对战结果",
+  gameOver: "游戏结束",
+  winnerFinished: "{name} 抢先完成了",
+  winnerMostCells: "{name} 抢得最多格",
+  oppDigitsNote: "对手颜色的数字是他们已经填的格",
+  dnf: "未完成",
+  lbTitle: "每周排行榜",
+  lbSubtitle: "本周最佳成绩，分数愈低愈强",
+  lbEmpty: "这个星期还没人上榜，做第一个！",
+  lbPts: "分",
+  lbYou: "你",
+  lbScoreNote: "分数 = 完成时间 + 每个提示 30 秒，再乘难度",
+  fatalRoomFull: "房间已满",
+  fatalMatchStarted: "对战已经开始，不能中途加入",
+  fatalNotFound: "找不到这个房间码",
+  fatalLost: "连线中断了",
+  reconnecting: "重新连线中…",
+  confirmLeave: "离开对战？",
+  confirmLeaveDesc: "离开就算未完成（DNF）",
+  stay: "继续玩",
 };
 
 const ja: Strings = {
@@ -369,6 +573,8 @@ const ja: Strings = {
   dailyDoneToday: "今日は完了",
   completedTitle: "完成！",
   completedSubtitle: "よくできました。",
+  celebrateFast: "5分以内でクリア、電光石火！",
+  celebrateBloom: "じっくり解いて、庭に花が咲きました。",
   youWin: "クリアしました",
   playAgain: "もう一度",
   backHome: "ホームへ",
@@ -417,6 +623,55 @@ const ja: Strings = {
   loading: "盤面を準備中…",
   selectCellHint: "マスを選んで開始",
   fixedHint: "固定",
+  battleTitle: "マルチプレイ",
+  battleTagline: "2〜4人のオンライン対戦",
+  modeRace: "レース",
+  modeRaceDesc: "盤面を共有してマスを奪い合い、最多マスの人が勝ち",
+  modeGarden: "ガーデン分割",
+  modeGardenDesc: "共有盤で自分の数字だけを埋める",
+  nicknameLabel: "ニックネーム",
+  nicknamePlaceholder: "ニックネームを入力",
+  createRoom: "ルームを作る",
+  joinRoom: "参加",
+  roomCodePlaceholder: "ルームコード",
+  quickMatch: "クイックマッチ",
+  quickWaiting: "対戦相手を探しています…",
+  inQueueCount: "人待機中",
+  fatalNoPlayers: "今は他に待機中の人がいません。少し待ってからもう一度、またはルームを作って友達を招きましょう",
+  playersInRoom: "プレイヤー",
+  waitingHost: "ホストの開始を待っています…",
+  startBattle: "対戦開始",
+  leaveRoom: "ルームを出る",
+  shareCodeHint: "このコードを友達に共有しよう",
+  draftTitle: "数字を選ぶ",
+  draftYourTurn: "あなたの番！",
+  draftWaiting: "他のプレイヤーを選択中…",
+  draftAutoNote: "カウントダウン後に自動で選ばれます",
+  myDigits: "自分の数字",
+  cellsLeft: "残り",
+  liveRank: "現在の順位",
+  unfinished: "未完了",
+  hintsLeft: "ヒント",
+  resultsTitle: "結果",
+  gameOver: "ゲームオーバー",
+  winnerFinished: "{name} が先にクリアしました",
+  winnerMostCells: "{name} が最多マスを獲得",
+  oppDigitsNote: "相手の色の数字は相手が埋めたマスです",
+  dnf: "未完了",
+  lbTitle: "週間ランキング",
+  lbSubtitle: "今週のベストスコア — 小さいほど上位",
+  lbEmpty: "今週はまだ誰も載っていません。最初の一人になろう！",
+  lbPts: "点",
+  lbYou: "あなた",
+  lbScoreNote: "スコア = 完成時間 + ヒント1回30秒、× 難易度",
+  fatalRoomFull: "そのルームは満員です",
+  fatalMatchStarted: "対戦はすでに始まっています。途中参加はできません",
+  fatalNotFound: "ルームが見つかりません。コードを確認してください",
+  fatalLost: "接続が切れました",
+  reconnecting: "再接続中…",
+  confirmLeave: "対戦を抜けますか？",
+  confirmLeaveDesc: "抜けると未完了（DNF）になります",
+  stay: "続ける",
 };
 
 export const STRINGS: Record<Language, Strings> = { en, "zh-TW": zhTW, "zh-CN": zhCN, ja };

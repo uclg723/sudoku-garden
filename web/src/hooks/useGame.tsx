@@ -34,6 +34,7 @@ import {
 } from "@/lib/sudoku";
 import { Random, seedFromDate, todayDateStr } from "@/lib/sudoku/random";
 import { loadJSON, saveJSON } from "@/lib/storage";
+import { sanitizeElapsedMs } from "@/lib/stats";
 import { useStats } from "./useStats";
 
 const GAME_KEY = "current-game";
@@ -149,6 +150,9 @@ function useGameState() {
   const [mistakes, setMistakes] = useState(0);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
+  useEffect(() => {
+    elapsedMsRef.current = elapsedMs;
+  }, [elapsedMs]);
   const [paused, setPaused] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [isDaily, setIsDaily] = useState(false);
@@ -161,6 +165,8 @@ function useGameState() {
   const solutionRef = useRef<Board>(emptyBoard());
   const timerStartedAtRef = useRef<number | null>(null);
   const completedRef = useRef(false);
+  // Keep a ref in sync with elapsedMs so timer callbacks and finish() always read the latest value.
+  const elapsedMsRef = useRef(0);
   const history = useHistory();
 
   /** Persist the current game whenever meaningful state changes. */
@@ -171,7 +177,7 @@ function useGameState() {
       entries: cloneBoard(entries),
       notes: cloneNotes(notes),
       difficulty,
-      elapsedMs,
+      elapsedMs: sanitizeElapsedMs(elapsedMs),
       timerStartedAt: timerStartedAtRef.current,
       mistakes,
       hintsUsed,
@@ -192,21 +198,25 @@ function useGameState() {
   /** Timer tick: accumulate elapsed time while running. */
   useEffect(() => {
     if (!active || paused || completed) return;
-    const start = timerStartedAtRef.current ?? Date.now();
-    timerStartedAtRef.current = start;
+    // Use the ref as the running anchor; initialise only if not already set.
+    if (timerStartedAtRef.current == null) {
+      timerStartedAtRef.current = Date.now();
+    }
     const id = window.setInterval(() => {
       const now = Date.now();
-      setElapsedMs((prev) => prev + (now - start));
+      const last = timerStartedAtRef.current ?? now;
+      // Add only the delta since the previous tick (≈1s), not since start.
+      setElapsedMs((prev) => {
+        const next = prev + (now - last);
+        elapsedMsRef.current = next;
+        return next;
+      });
       timerStartedAtRef.current = now;
     }, 1000);
     return () => {
       window.clearInterval(id);
-      // Freeze accumulated delta at teardown.
-      if (timerStartedAtRef.current) {
-        const now = Date.now();
-        setElapsedMs((prev) => prev + (now - timerStartedAtRef.current!));
-        timerStartedAtRef.current = now;
-      }
+      // Do NOT add a partial delta here — stopTimer/pause already handle
+      // the final accumulation, and double-counting would occur otherwise.
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, paused, completed]);
@@ -214,7 +224,10 @@ function useGameState() {
   const stopTimer = useCallback(() => {
     if (timerStartedAtRef.current) {
       const now = Date.now();
-      setElapsedMs((prev) => prev + (now - timerStartedAtRef.current!));
+      const delta = now - timerStartedAtRef.current;
+      const next = sanitizeElapsedMs(elapsedMsRef.current + delta);
+      setElapsedMs(next);
+      elapsedMsRef.current = next;
       timerStartedAtRef.current = null;
     }
   }, []);
@@ -227,7 +240,9 @@ function useGameState() {
     setDifficulty(snap.difficulty);
     setMistakes(snap.mistakes);
     setHintsUsed(snap.hintsUsed);
-    setElapsedMs(snap.elapsedMs);
+    const safeElapsed = sanitizeElapsedMs(snap.elapsedMs);
+    setElapsedMs(safeElapsed);
+    elapsedMsRef.current = safeElapsed;
     setCompleted(snap.completed);
     completedRef.current = snap.completed;
     setIsDaily(snap.isDaily);
@@ -281,6 +296,7 @@ function useGameState() {
       setMistakes(0);
       setHintsUsed(0);
       setElapsedMs(0);
+      elapsedMsRef.current = 0;
       setCompleted(false);
       completedRef.current = false;
       setIsDaily(opts.isDaily);
@@ -318,6 +334,7 @@ function useGameState() {
     setNotes(emptyNotesGrid());
     setMistakes(0);
     setElapsedMs(0);
+    elapsedMsRef.current = 0;
     setHintsUsed(0);
     setCompleted(false);
     completedRef.current = false;
@@ -334,7 +351,7 @@ function useGameState() {
     setCompleted(true);
     setPaused(true);
     setActive(false);
-    const finalMs = elapsedMs;
+    const finalMs = elapsedMsRef.current;
     recordCompletion(difficulty, finalMs, hintsUsed, isDaily, dailyDate ?? todayDateStr());
     if (isDaily && dailyDate) {
       const done = loadJSON<string[]>(DAILY_DONE_KEY, []);
@@ -345,7 +362,7 @@ function useGameState() {
     }
     // Clear saved game so "Continue" doesn't show a finished one.
     saveJSON(GAME_KEY, null);
-  }, [difficulty, elapsedMs, hintsUsed, isDaily, dailyDate, recordCompletion, stopTimer]);
+  }, [difficulty, hintsUsed, isDaily, dailyDate, recordCompletion, stopTimer]);
 
   /** Check completion after entries change. */
   const checkCompletion = useCallback(
@@ -410,6 +427,18 @@ function useGameState() {
     const nextNotes = cloneNotes(notes);
     nextNotes[i] = new Array(9).fill(false) as Notes;
     setEntries(nextEntries);
+    setNotes(nextNotes);
+  }, [completed, paused, selected, puzzle, entries, notes, mistakes, history]);
+
+  /** Erase only the notes for the selected cell (used in notes mode). */
+  const eraseNotes = useCallback(() => {
+    if (completed || paused || selected == null) return;
+    const i = selected;
+    if (puzzle[i] !== 0) return;
+    if (notes[i].every((b) => !b)) return;
+    history.snapshotForUndo(entries, notes, mistakes);
+    const nextNotes = cloneNotes(notes);
+    nextNotes[i] = new Array(9).fill(false) as Notes;
     setNotes(nextNotes);
   }, [completed, paused, selected, puzzle, entries, notes, mistakes, history]);
 
@@ -544,6 +573,7 @@ function useGameState() {
     restore,
     enterDigit,
     erase,
+    eraseNotes,
     hint,
     undo,
     redo,

@@ -13,14 +13,20 @@ import { loadJSON, saveJSON } from "@/lib/storage";
 const SETTINGS_KEY = "settings";
 
 function useSettingsState() {
-  const [settings, setSettings] = useState<Settings>(() => ({
-    ...DEFAULT_SETTINGS,
-    ...loadJSON<Partial<Settings>>(SETTINGS_KEY, {}),
-  }));
+  // Pages render on the server first, where there is no localStorage: start
+  // from the defaults (same as the server) and load saved settings after mount.
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    saveJSON(SETTINGS_KEY, settings);
-  }, [settings]);
+    setSettings((prev) => ({ ...prev, ...loadJSON<Partial<Settings>>(SETTINGS_KEY, {}) }));
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    // Never overwrite the saved settings with the defaults before they load.
+    if (ready) saveJSON(SETTINGS_KEY, settings);
+  }, [settings, ready]);
 
   /** Patch one or more settings fields. */
   const update = useCallback((patch: Partial<Settings>) => {
@@ -37,7 +43,7 @@ function useSettingsState() {
   const tokens: ThemeTokens = THEME_TOKENS[settings.theme];
   const themeStyle = useMemo(() => themeToStyle(tokens), [tokens]);
 
-  return { settings, update, setTheme, setLanguage, t, tokens, themeStyle };
+  return { settings, ready, update, setTheme, setLanguage, t, tokens, themeStyle };
 }
 
 export const [SettingsProvider, useSettings] = createContextHook(useSettingsState);

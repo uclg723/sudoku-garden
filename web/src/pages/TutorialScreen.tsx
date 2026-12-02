@@ -6,7 +6,7 @@
  * auto-save. Skippable at any time. Completion marks tutorialSeen=true.
  */
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { Eraser, Hand, Lightbulb, Pencil, Save } from "lucide-react";
 
 import { ActionButton } from "@/components/ActionButton";
@@ -40,7 +40,7 @@ export function TutorialScreen() {
 
   const finish = () => {
     update({ tutorialSeen: true });
-    navigate("/");
+    navigate({ to: "/" });
   };
   const next = () => {
     if (step + 1 >= STEPS.length) finish();

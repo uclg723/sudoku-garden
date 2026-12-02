@@ -5,7 +5,7 @@
  * daily streaks, and hints used. Includes a reset button with confirmation.
  */
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { Award, Flame, TimerReset } from "lucide-react";
 
 import { ActionButton } from "@/components/ActionButton";
@@ -34,13 +34,13 @@ export function StatisticsScreen() {
     return (
       <div className="flex min-h-dvh flex-col px-5 py-6">
         <div className="mx-auto w-full max-w-md animate-fade-up">
-          <BackButton onClick={() => navigate("/")} label={t("backHome")} />
+          <BackButton onClick={() => navigate({ to: "/" })} label={t("backHome")} />
           <h2 className="mb-6 text-xl font-bold">{t("statistics")}</h2>
           <div className="flex flex-col items-center justify-center rounded-2xl bg-card py-16 text-center ring-1 ring-border">
             <div className="mb-3 text-4xl">🌱</div>
             <p className="text-sm text-muted-foreground">{t("noStatsYet")}</p>
             <div className="mt-6">
-              <ActionButton variant="primary" onClick={() => navigate("/difficulty")}>
+              <ActionButton variant="primary" onClick={() => navigate({ to: "/difficulty" })}>
                 {t("newGame")}
               </ActionButton>
             </div>
@@ -53,7 +53,7 @@ export function StatisticsScreen() {
   return (
     <div className="flex min-h-dvh flex-col px-5 py-6">
       <div className="mx-auto w-full max-w-md flex-1 animate-fade-up">
-        <BackButton onClick={() => navigate("/")} label={t("backHome")} />
+        <BackButton onClick={() => navigate({ to: "/" })} label={t("backHome")} />
         <h2 className="mb-5 text-xl font-bold">{t("statistics")}</h2>
 
         {/* Summary cards */}
